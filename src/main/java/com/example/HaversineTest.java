@@ -2,6 +2,7 @@ package com.example;
 
 import org.apache.lucene.util.SloppyMath;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.File;
 
 public class HaversineTest {
 
@@ -27,16 +28,21 @@ public class HaversineTest {
         String end = String.format("%.4f, %.4f", lat2, lon2);
         HaversineResult result = new HaversineResult(start, end, distanceMeters);
 
-        // 3. Serialize to JSON
+        // 3. Serialize and write to disk
         ObjectMapper mapper = new ObjectMapper();
+        
+        // Define the output file name
+        File outputFile = new File("haversine_test_result.json");
+        
         try {
-            String jsonOutput = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(result);
+            // This single line serializes the object and writes it to the file.
+            mapper.writerWithDefaultPrettyPrinter().writeValue(outputFile, result);
             
-            System.out.println("--- Serialized JSON Output ---");
-            System.out.println(jsonOutput);
-            System.out.println("------------------------------");
-
+            System.out.println("Serialization complete!");
+            System.out.println("File saved to disk at: " + outputFile.getAbsolutePath());
+            
         } catch (Exception e) {
+            System.err.println("Error writing JSON to file:");
             e.printStackTrace();
         }
     }

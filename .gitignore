@@ -1,4 +1,6 @@
 
+*.json
+
 # Maven target directory
 /target/
 
