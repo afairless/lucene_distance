@@ -1,6 +1,7 @@
- package com.example;
+package com.example;
 
 import org.apache.lucene.util.SloppyMath;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class HaversineTest {
 
@@ -21,14 +22,22 @@ public class HaversineTest {
         // Call the method directly
         double distanceMeters = SloppyMath.haversinMeters(lat1, lon1, lat2, lon2);
 
-        // Convert to kilometers for readability (1 km = 1000 meters)
-        double distanceKilometers = distanceMeters / 1000.0;
-        
-        System.out.println("--- Lucene SloppyMath.haversinMeters Test ---");
-        System.out.println("Start Point (NYC): " + lat1 + ", " + lon1);
-        System.out.println("End Point (London): " + lat2 + ", " + lon2);
-        System.out.println("---------------------------------------------");
-        System.out.printf("Calculated Distance: %,.2f meters%n", distanceMeters);
-        System.out.printf("Calculated Distance: %,.2f kilometers%n", distanceKilometers);
+        // 2. Create the result object
+        String start = String.format("%.4f, %.4f", lat1, lon1);
+        String end = String.format("%.4f, %.4f", lat2, lon2);
+        HaversineResult result = new HaversineResult(start, end, distanceMeters);
+
+        // 3. Serialize to JSON
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            String jsonOutput = mapper.writerWithDefaultPrettyPrinter().writeValueAsString(result);
+            
+            System.out.println("--- Serialized JSON Output ---");
+            System.out.println(jsonOutput);
+            System.out.println("------------------------------");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
