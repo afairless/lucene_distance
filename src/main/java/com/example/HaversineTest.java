@@ -1,5 +1,6 @@
 package com.example;
 
+import java.nio.file.Paths;
 import org.apache.lucene.util.SloppyMath;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
@@ -7,18 +8,23 @@ import java.io.File;
 public class HaversineTest {
 
     public static void main(String[] args) {
-        // Example: New York City to London
-        // Coordinates:
-        // NYC: 40.7128° N, -74.0060° W
-        // London: 51.5074° N, 0.1278° W
-        
-        // Lucene's method signature:
-        // haversinMeters(double lat1, double lon1, double lat2, double lon2)
 
-        double lat1 = 40.7128;
-        double lon1 = -74.0060;
-        double lat2 = 51.5074;
-        double lon2 = 0.1278;
+        // 1. Read input coordinates from JSON
+        ObjectMapper mapper = new ObjectMapper();
+        HaversineInput input = null;
+        try {
+            File inputFile = new File("haversine_input.json");
+            input = mapper.readValue(inputFile, HaversineInput.class);
+        } catch (Exception e) {
+            System.err.println("Error reading input JSON:");
+            e.printStackTrace();
+            return;
+        }
+
+        double lat1 = input.lat1;
+        double lon1 = input.lon1;
+        double lat2 = input.lat2;
+        double lon2 = input.lon2;
 
         // Call the method directly
         double distanceMeters = SloppyMath.haversinMeters(lat1, lon1, lat2, lon2);
@@ -29,9 +35,6 @@ public class HaversineTest {
         HaversineResult result = new HaversineResult(start, end, distanceMeters);
 
         // 3. Serialize and write to disk
-        ObjectMapper mapper = new ObjectMapper();
-        
-        // Define the output file name
         File outputFile = new File("haversine_test_result.json");
         
         try {
